@@ -1,0 +1,276 @@
+{
+  "screen": "kayit_tam",
+  "tasks": [
+    "#5979"
+  ],
+  "description": "Kayıt — eski tek sayfalık form (dev, NEW_UI_ENABLED=false) ile yeni tasarımın 3 adımlı sihirbazının (Kullanıcı Bilgileri + Şirket Bilgileri + Referans Bilgileri) birleşik envanteri karşılaştırılır. Yeni tarafta form gönderilmez: adımlar 'Devam Et' ile geçilir, 'Kayıt Ol' tıklanmaz.",
+  "baselineSource": "https://dev.faturalab.com/app (NEW_UI_ENABLED=false, eski tasarim; @parity-capture 2026-10-28)",
+  "capturedAt": "2026-10-28T11:50:44.851836700+03:00",
+  "baseline": {
+    "url": "https://dev.faturalab.com/app/",
+    "title": "FaturaLab",
+    "lang": "tr",
+    "viewport": "1540x788",
+    "fields": [
+      {
+        "tag": "vaadin-text-field",
+        "label": "",
+        "placeholder": "Adınız ve Soyadınız",
+        "type": "text",
+        "required": true,
+        "maxlength": 100,
+        "pattern": null,
+        "invalid": false,
+        "error": "",
+        "disabled": false
+      },
+      {
+        "tag": "vaadin-text-field",
+        "label": "",
+        "placeholder": "Firmadaki Göreviniz",
+        "type": "text",
+        "required": true,
+        "maxlength": 300,
+        "pattern": null,
+        "invalid": false,
+        "error": "",
+        "disabled": false
+      },
+      {
+        "tag": "vaadin-text-field",
+        "label": "",
+        "placeholder": "E-posta Adresiniz",
+        "type": "text",
+        "required": true,
+        "maxlength": 100,
+        "pattern": null,
+        "invalid": false,
+        "error": "",
+        "disabled": false
+      },
+      {
+        "tag": "vaadin-password-field",
+        "label": "",
+        "placeholder": "Şifre",
+        "type": "password",
+        "required": true,
+        "maxlength": null,
+        "pattern": null,
+        "invalid": false,
+        "error": "",
+        "disabled": false
+      },
+      {
+        "tag": "vaadin-password-field",
+        "label": "",
+        "placeholder": "Şifre Tekrar",
+        "type": "password",
+        "required": true,
+        "maxlength": 30,
+        "pattern": null,
+        "invalid": false,
+        "error": "",
+        "disabled": false
+      },
+      {
+        "tag": "vaadin-text-field",
+        "label": "",
+        "placeholder": "Telefon Numarası",
+        "type": "text",
+        "required": false,
+        "maxlength": 30,
+        "pattern": null,
+        "invalid": false,
+        "error": "",
+        "disabled": false
+      },
+      {
+        "tag": "vaadin-text-field",
+        "label": "",
+        "placeholder": "Şirket Unvanı",
+        "type": "text",
+        "required": true,
+        "maxlength": 300,
+        "pattern": null,
+        "invalid": false,
+        "error": "",
+        "disabled": false
+      },
+      {
+        "tag": "vaadin-combo-box",
+        "label": "",
+        "placeholder": "Sektör",
+        "type": "text",
+        "required": true,
+        "maxlength": null,
+        "pattern": null,
+        "invalid": false,
+        "error": "",
+        "disabled": false
+      },
+      {
+        "tag": "vaadin-text-field",
+        "label": "",
+        "placeholder": "Vergi Kimlik Numarası",
+        "type": "text",
+        "required": true,
+        "maxlength": 15,
+        "pattern": null,
+        "invalid": false,
+        "error": "",
+        "disabled": false
+      },
+      {
+        "tag": "vaadin-combo-box",
+        "label": "",
+        "placeholder": "Ülke",
+        "type": "text",
+        "required": true,
+        "maxlength": null,
+        "pattern": null,
+        "invalid": false,
+        "error": "",
+        "disabled": false
+      },
+      {
+        "tag": "vaadin-combo-box",
+        "label": "",
+        "placeholder": "İl",
+        "type": "text",
+        "required": true,
+        "maxlength": null,
+        "pattern": null,
+        "invalid": false,
+        "error": "",
+        "disabled": false
+      },
+      {
+        "tag": "vaadin-combo-box",
+        "label": "",
+        "placeholder": "İlçe",
+        "type": "text",
+        "required": true,
+        "maxlength": null,
+        "pattern": null,
+        "invalid": false,
+        "error": "",
+        "disabled": false
+      },
+      {
+        "tag": "vaadin-text-area",
+        "label": "",
+        "placeholder": "Adres",
+        "type": "textarea",
+        "required": false,
+        "maxlength": null,
+        "pattern": null,
+        "invalid": false,
+        "error": "",
+        "disabled": false
+      },
+      {
+        "tag": "vaadin-combo-box",
+        "label": "",
+        "placeholder": "Alıcı",
+        "type": "text",
+        "required": true,
+        "maxlength": null,
+        "pattern": null,
+        "invalid": false,
+        "error": "",
+        "disabled": false
+      }
+    ],
+    "buttons": [
+      "[ikon:?]",
+      "Show password",
+      "Kayıt Ol",
+      "EN"
+    ],
+    "pseudoClickables": [],
+    "links": [
+      "destek@faturalab.com -> mailto:destek@faturalab.com",
+      "Üyelik Sözleşmesi Koşulları'nı ve Gizlilik Politikası'nı okudum ve kabul ediyorum. -> https://web.faturalab.com/uyelik-sozlesmesi/",
+      "KVKK Bilgilendirme Metni'ni okudum ve kabul ediyorum. -> https://web.faturalab.com/kvkk-bilgilendirme/"
+    ],
+    "checkboxes": [
+      {
+        "label": "",
+        "checked": false,
+        "required": false
+      },
+      {
+        "label": "",
+        "checked": false,
+        "required": false
+      }
+    ],
+    "headings": [],
+    "images": [
+      "logo-light.png",
+      "email-black.png",
+      "email.png",
+      "password.png",
+      "globe.png"
+    ],
+    "notifications": [],
+    "dialogs": [],
+    "components": {
+      "vaadin-horizontal-layout": 5,
+      "vaadin-vertical-layout": 16,
+      "vaadin-button": 3,
+      "vaadin-text-field": 7,
+      "vaadin-input-container": 15,
+      "vaadin-password-field": 2,
+      "vaadin-password-field-button": 2,
+      "vaadin-combo-box": 5,
+      "vaadin-text-area": 1,
+      "vaadin-checkbox": 2
+    },
+    "classes": {},
+    "text": "destek@faturalab.com Kullanıcı Bilgileri Şifreniz en az 6 karakterden oluşmalı ve bir küçük harf, bir büyük harf, bir rakam ile bir özel karakter (nokta, virgül gibi) içermelidir. Şirket Bilgileri Faturalandırmayı TCKN ile yapıyorsanız lütfen TCKN giriniz. Referans Bilgileri Üyelik işlemlerinin tamamlanması için size referans olan alıcıyı seçiniz veya diğer seçeneği seçerek açılan alana alıcı ünvanı, alıcı vergi kimlik no veya size referans olan alıcının e-posta adresini giriniz. Üyelik Sözleşmesi Koşulları'nı ve Gizlilik Politikası'nı okudum ve kabul ediyorum. KVKK Bilgilendirme Metni'ni okudum ve kabul ediyorum. Kayıt Ol EN"
+  },
+  "rules": {
+    "fieldAliases": {},
+    "buttonAliases": {},
+    "ignoreFields": [],
+    "ignoreButtons": [
+      {
+        "name": "[ikon:?]",
+        "reason": "Tenant logosu butonu (girişe dönüş); yenide logo img — klavye erişimi K4 axe ile izlenir"
+      },
+      {
+        "name": "Supply Chain Finance Powered by Faturalab",
+        "reason": "White-label ibaresi; RakBank tenant'ına özgü (R-05 ayrıca takip ediliyor)"
+      },
+      {
+        "name": "Show password",
+        "reason": "Yenide Dasein suffix göz ikonu; erişilebilir ad K4 axe ile izlenir"
+      }
+    ],
+    "ignoreLinks": [],
+    "notes": "Eski parmak izi aynı placeholder'lı iki 'Telefon Numarası' alanını (kullanıcı + şirket, SignUpViewLegacy:402/504) tek alan sayar; yenide ikisi de var (adım 1 opsiyonel, adım 2 zorunlu — eskisiyle aynı). Axe: adımların ihlal hedefleri seçiciye göre birleştirilir (ortak başlık/dil seçici tekrar sayılmaz).",
+    "axeBaseline": [
+      {
+        "id": "aria-command-name",
+        "impact": "serious",
+        "nodes": 1
+      },
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 3
+      },
+      {
+        "id": "label",
+        "impact": "critical",
+        "nodes": 2
+      },
+      {
+        "id": "target-size",
+        "impact": "serious",
+        "nodes": 2
+      }
+    ]
+  }
+}

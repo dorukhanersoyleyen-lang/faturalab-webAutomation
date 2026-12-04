@@ -69,6 +69,8 @@ public class RedesignParityStepDefs {
     private Scenario scenario;
     private String screen;
     private String env;
+    /** "devlegacy" (varsayilan: dev, flag KAPALI) | "rakbank" (dev.rakbank eski referans). -Dparity.capture.source ile. */
+    private String captureSource = "devlegacy";
     private JsonNode fingerprint;
     private ObjectNode axeSummary;
     private boolean reportStarted;
@@ -87,13 +89,20 @@ public class RedesignParityStepDefs {
         this.screen = ekran;
         this.env = ortam;
         WebDriver driver = DriverManager.getDriver();
+        this.captureSource = captureSource();
         String url = "eski".equals(ortam)
-                ? ConfigReader.getProperty("parity.old.url", DEFAULT_OLD_URL)
+                ? ("rakbank".equals(captureSource) ? ConfigReader.getProperty("parity.old.url", DEFAULT_OLD_URL)
+                        : ConfigReader.getProperty("base.url"))
                 : ConfigReader.getProperty("base.url");
         log.info("[PARITY] {} ekranı açılıyor ({} → {})", ekran, ortam, url);
         driver.get(url);
         Assert.assertTrue(waitForText(driver, LOGIN_MARKER, true),
                 "Giriş ekranı " + PAGE_TIMEOUT_MS + " ms içinde yüklenmedi: " + url);
+        if ("eski".equals(ortam) && "devlegacy".equals(captureSource)) {
+            Object dsn = ((JavascriptExecutor) driver).executeScript("return !!document.querySelector('.dsn-scope')");
+            Assert.assertFalse(Boolean.TRUE.equals(dsn), "dev ortami DASEIN (yeni tasarim) goruntuluyor: legacy baseline alinamaz. "
+                    + "NEW_UI_ENABLED=false olmali (Admin > Uygulama Ayarlari) veya -Dparity.capture.source=rakbank kullanin");
+        }
         if (!entry.isEmpty()) {
             Assert.assertTrue(clickByText(driver, entry), "'" + entry + "' öğesi bulunamadı/tıklanamadı (" + ortam + ")");
             // Geçiş tamamlanmadan ölçüm alınırsa giriş ekranı ölçülür → giriş ekranına özgü işaret kaybolana kadar bekle
@@ -152,7 +161,7 @@ public class RedesignParityStepDefs {
         cand.set("baseline", fingerprint);
         cand.set("axe", axeSummary);
         String json = pretty(cand);
-        write("captured/" + screen + ".json", json);
+        write("captured/" + screen + ("rakbank".equals(captureSource) ? "" : "_" + captureSource) + ".json", json);
         attach(json, "application/json", "baseline adayı: " + screen);
     }
 
@@ -184,8 +193,34 @@ public class RedesignParityStepDefs {
         }
     }
 
-    private static JsonNode loadSpec(String ekran) throws IOException {
-        String res = "testdata/parity/" + ekran + ".json";
+    private static String captureSource() {
+        String v = ConfigReader.getProperty("parity.capture.source", "devlegacy");
+        Assert.assertTrue("devlegacy".equals(v) || "rakbank".equals(v), "parity.capture.source devlegacy|rakbank olmali: " + v);
+        return v;
+    }
+
+    /**
+     * Baseline secimi: -Dparity.baseline=devlegacy|auto|rakbank. Varsayilan devlegacy: ayni ortamin (dev) eski tasarimi,
+     * NEW_UI_ENABLED=false iken {@code @parity-capture} ile alinan {@code <ekran>_devlegacy.json}; yoksa koşum FAIL (once capture).
+     * rakbank: dev.rakbank kaynakli dondurulmus {@code <ekran>.json} (yalniz acikca istenirse); auto: devlegacy varsa o, yoksa rakbank.
+     */
+    static String baselineResource(String ekran) {
+        String mode = ConfigReader.getProperty("parity.baseline", "devlegacy");
+        String dev = "testdata/parity/" + ekran + "_devlegacy.json";
+        boolean devExists = RedesignParityStepDefs.class.getClassLoader().getResource(dev) != null;
+        if ("devlegacy".equals(mode)) {
+            Assert.assertTrue(devExists, "devlegacy baseline yok: " + dev);
+            return dev;
+        }
+        if ("auto".equals(mode) && devExists) {
+            return dev;
+        }
+        return "testdata/parity/" + ekran + ".json";
+    }
+
+    static JsonNode loadSpec(String ekran) throws IOException {
+        String res = baselineResource(ekran);
+        log.info("[PARITY] baseline: {}", res);
         try (InputStream in = RedesignParityStepDefs.class.getClassLoader().getResourceAsStream(res)) {
             Assert.assertNotNull(in, "Parity spec bulunamadı: " + res);
             return MAPPER.readTree(in);

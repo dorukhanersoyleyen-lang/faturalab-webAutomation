@@ -165,13 +165,19 @@ public class RoleSessionManager {
      * Admin sidebar butonları vaadin-button kullandığı için AdminPanelPage.clickSidebarItem() kullanılır.
      */
     private static void impersonateUser(WebDriver driver, Role role, String targetIdentifier) {
+        impersonateUser(driver, role, targetIdentifier, false);
+    }
+
+    private static void impersonateUser(WebDriver driver, Role role, String targetIdentifier, boolean alreadyOnUsersScreen) {
         JavascriptExecutor js = (JavascriptExecutor) driver;
         log.info("[{}] Kullanıcıya geçiş başlatılıyor: {}", role.getDisplayName(), targetIdentifier);
 
         try {
             // 1. Admin sidebar'dan "Kullanıcılar"a tıkla
             //    AdminPanelPage.clickSidebarItem() kullanır: //vaadin-button[normalize-space()='Kullanıcılar']
-            new com.faturalab.automation.pages.AdminPanelPage(driver).clickSidebarItem("Kullanıcılar");
+            if (!alreadyOnUsersScreen) {
+                new com.faturalab.automation.pages.AdminPanelPage(driver).clickSidebarItem("Kullanıcılar");
+            }
             waitForVaadinStatic(driver);
             log.info("[{}] Kullanıcılar ekranına gidildi.", role.getDisplayName());
 
@@ -267,6 +273,23 @@ public class RoleSessionManager {
 
         } catch (Exception e) {
             log.error("[{}] impersonateUser hatasi: {}", role.getDisplayName(), e.getMessage());
+        }
+    }
+
+    /**
+     * Zaten admin olarak giris yapilmis (ornegin SQL ile uretilen test admin) oturumdan hedef kullaniciya GIT yapar.
+     * loginAs'in admin-login adimini atlar; kalan akis (Kullanicilar -> sekme -> filtre -> GIT -> Evet) ayni.
+     */
+    public static void impersonateFromCurrentAdminSession(WebDriver driver, Role role, String identifier, boolean alreadyOnUsersScreen) {
+        impersonateUser(driver, role, identifier, alreadyOnUsersScreen);
+        boolean switched = waitForJsCondition(driver, 20,
+                "var body=(document.body.innerText||'');" +
+                "var onAdminUsers = body.indexOf('Yeni Admin Ekle') >= 0;" +
+                "var hasGit = Array.from(document.querySelectorAll('vaadin-button')).some(function(b){" +
+                "  var t=(b.textContent||'').trim(); return t==='GİT'||t.toUpperCase()==='GIT';});" +
+                "return !onAdminUsers && !hasGit;");
+        if (!switched) {
+            throw new IllegalStateException("[" + role.getDisplayName() + "] impersonation dogrulanamadi: " + identifier);
         }
     }
 
@@ -743,6 +766,7 @@ public class RoleSessionManager {
             try { emailField = findWithFallback(driver, emailSelectors); } catch (Exception ignored) {}
             try { passwordField = findWithFallback(driver, passwordSelectors); } catch (Exception ignored) {}
             try { loginBtn = findWithFallback(driver, buttonSelectors); } catch (Exception ignored) {}
+            if (loginBtn == null) loginBtn = findLoginButtonByText(js);
 
             // 2. Vaadin shadow DOM JS fallback
             if (emailField == null) {
@@ -754,6 +778,7 @@ public class RoleSessionManager {
                 Thread.sleep(500);
                 try { passwordField = findWithFallback(driver, passwordSelectors); } catch (Exception ignored) {}
                 try { loginBtn = findWithFallback(driver, buttonSelectors); } catch (Exception ignored) {}
+                if (loginBtn == null) loginBtn = findLoginButtonByText(js);
             } else {
                 emailField.clear();
                 emailField.sendKeys(email);
@@ -960,14 +985,30 @@ public class RoleSessionManager {
      * Birden fazla CSS selektör dener, ilk bulunanı döner.
      */
     private static org.openqa.selenium.WebElement findWithFallback(WebDriver driver, String... selectors) {
-        for (String selector : selectors) {
-            try {
-                org.openqa.selenium.WebElement el = driver.findElement(
-                        org.openqa.selenium.By.cssSelector(selector));
-                if (el != null) return el; // isDisplayed() kontrolü kaldırıldı
-            } catch (Exception ignored) {}
+        // Implicit wait (10 sn) her basarisiz selektor icin tekrar oduyordu (Dasein login'de ~110 sn):
+        // sayfa zaten yuklu, bu yuzden arama suresince implicit wait 0'a cekilir.
+        driver.manage().timeouts().implicitlyWait(java.time.Duration.ZERO);
+        try {
+            for (String selector : selectors) {
+                try {
+                    org.openqa.selenium.WebElement el = driver.findElement(
+                            org.openqa.selenium.By.cssSelector(selector));
+                    if (el != null) return el; // isDisplayed() kontrolü kaldırıldı
+                } catch (Exception ignored) {}
+            }
+        } finally {
+            driver.manage().timeouts().implicitlyWait(java.time.Duration.ofSeconds(10));
         }
         throw new org.openqa.selenium.NoSuchElementException(
                 "Element bulunamadı. Denenen selektörler: " + String.join(", ", selectors));
+    }
+
+    /** Dasein (yeni tasarim) login: buton <vaadin-button>Giriş Yap</vaadin-button>, eski CSS selektorlere uymaz. */
+    private static org.openqa.selenium.WebElement findLoginButtonByText(org.openqa.selenium.JavascriptExecutor js) {
+        Object o = js.executeScript(
+                "function f(s){return (s||'').replace(/[İıI]/g,'i').replace(/[şŞ]/g,'s').toLowerCase().replace(/\\s+/g,' ').trim();}"
+              + "var bs=Array.from(document.querySelectorAll('vaadin-button,button')).filter(function(b){var r=b.getBoundingClientRect();return r.width>2&&r.height>2;});"
+              + "var m=bs.filter(function(b){var t=f(b.textContent);return t==='giris yap'||t==='sign in'||t==='login';});return m.length?m[0]:null;");
+        return o instanceof org.openqa.selenium.WebElement ? (org.openqa.selenium.WebElement) o : null;
     }
 }
