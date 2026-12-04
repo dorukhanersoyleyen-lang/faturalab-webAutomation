@@ -1,0 +1,123 @@
+{
+  "screen": "giris",
+  "tasks": [
+    "#5980"
+  ],
+  "description": "Giriş ekranı — e-posta/şifre, Beni hatırla, Giriş/Kayıt/Şifremi Unuttum, dil seçici",
+  "baselineSource": "https://dev.faturalab.com/app (NEW_UI_ENABLED=false, eski tasarim; @parity-capture 2026-10-28)",
+  "capturedAt": "2026-10-28T11:50:37.166372100+03:00",
+  "baseline": {
+    "url": "https://dev.faturalab.com/app/",
+    "title": "FaturaLab",
+    "lang": "tr",
+    "viewport": "1540x788",
+    "fields": [
+      {
+        "tag": "vaadin-text-field",
+        "label": "",
+        "placeholder": "E-mail Adresinizi Yazınız",
+        "type": "text",
+        "required": true,
+        "maxlength": 100,
+        "pattern": null,
+        "invalid": false,
+        "error": "",
+        "disabled": false
+      },
+      {
+        "tag": "vaadin-password-field",
+        "label": "",
+        "placeholder": "Şifrenizi Giriniz",
+        "type": "password",
+        "required": true,
+        "maxlength": 30,
+        "pattern": null,
+        "invalid": false,
+        "error": "",
+        "disabled": false
+      }
+    ],
+    "buttons": [
+      "[ikon:?]",
+      "Show password",
+      "Giriş Yap",
+      "SSO ile Giriş",
+      "Kayıt Ol",
+      "Şifremi Unuttum",
+      "EN"
+    ],
+    "pseudoClickables": [],
+    "links": [
+      "destek@faturalab.com -> mailto:destek@faturalab.com"
+    ],
+    "checkboxes": [
+      {
+        "label": "Beni hatırla",
+        "checked": false,
+        "required": false
+      }
+    ],
+    "headings": [],
+    "images": [
+      "logo-light.png",
+      "email-black.png",
+      "email.png",
+      "password.png",
+      "globe.png"
+    ],
+    "notifications": [],
+    "dialogs": [],
+    "components": {
+      "vaadin-horizontal-layout": 3,
+      "vaadin-vertical-layout": 7,
+      "vaadin-button": 6,
+      "vaadin-text-field": 1,
+      "vaadin-input-container": 2,
+      "vaadin-password-field": 1,
+      "vaadin-password-field-button": 1,
+      "vaadin-checkbox": 1
+    },
+    "classes": {},
+    "text": "destek@faturalab.com Beni hatırla Giriş Yap SSO ile Giriş Kayıt Ol Şifremi Unuttum EN"
+  },
+  "rules": {
+    "fieldAliases": {
+      "E-posta adresi": "E-mail Adresinizi Yazınız",
+      "Şifre": "Şifrenizi Giriniz"
+    },
+    "buttonAliases": {},
+    "ignoreFields": [],
+    "ignoreButtons": [
+      {
+        "name": "[ikon:?]",
+        "reason": "Tenant logosu butonu (girişe dönüş); yenide logo img — klavye erişimi K4 axe ile izlenir"
+      },
+      {
+        "name": "Supply Chain Finance Powered by Faturalab",
+        "reason": "White-label ibaresi; RakBank tenant'ına özgü (R-05 ayrıca takip ediliyor)"
+      },
+      {
+        "name": "Show password",
+        "reason": "Yenide Dasein suffix göz ikonu; erişilebilir ad K4 axe ile izlenir"
+      }
+    ],
+    "ignoreLinks": [],
+    "axeBaseline": [
+      {
+        "id": "aria-command-name",
+        "impact": "serious",
+        "nodes": 1
+      },
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 1
+      },
+      {
+        "id": "target-size",
+        "impact": "serious",
+        "nodes": 1
+      }
+    ]
+  }
+}

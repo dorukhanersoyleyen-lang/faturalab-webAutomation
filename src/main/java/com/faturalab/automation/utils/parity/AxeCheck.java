@@ -12,9 +12,13 @@ import org.openqa.selenium.WebDriver;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Erişilebilirlik katmanı (K4): axe-core ile WCAG 2.2 AA taraması.
@@ -44,10 +48,49 @@ public final class AxeCheck {
         for (Rule r : results.getViolations()) {
             String impact = r.getImpact() == null ? "minor" : r.getImpact();
             byImpact.put(impact, byImpact.path(impact).asInt() + 1);
-            rules.addObject().put("id", r.getId()).put("impact", impact)
+            ObjectNode rule = rules.addObject().put("id", r.getId()).put("impact", impact)
                     .put("nodes", r.getNodes() == null ? 0 : r.getNodes().size()).put("help", r.getHelp());
+            ArrayNode targets = rule.putArray("targets");
+            if (r.getNodes() != null) {
+                r.getNodes().forEach(n -> targets.add(String.valueOf(n.getTarget())));
+            }
         }
         summary.put("total", results.getViolations().size());
+        return summary;
+    }
+
+    /**
+     * Sihirbaz adımları gibi birden çok taramayı tek özete birleştirir: kural başına ihlal hedefleri seçiciye göre
+     * birleştirilir (her adımda tekrar eden başlık/dil seçici bir kez sayılır). Hedef listesi olmayan özetlerde
+     * kuralın en yüksek öğe sayısı alınır.
+     */
+    public static ObjectNode merge(List<JsonNode> summaries) {
+        Map<String, ObjectNode> byRule = new LinkedHashMap<>();
+        Map<String, Set<String>> targetsByRule = new HashMap<>();
+        for (JsonNode s : summaries) {
+            for (JsonNode r : s.path("rules")) {
+                String id = r.path("id").asText();
+                ObjectNode acc = byRule.computeIfAbsent(id, k -> MAPPER.createObjectNode().put("id", id)
+                        .put("impact", r.path("impact").asText()).put("nodes", 0).put("help", r.path("help").asText()));
+                Set<String> set = targetsByRule.computeIfAbsent(id, k -> new LinkedHashSet<>());
+                r.path("targets").forEach(t -> set.add(t.asText()));
+                acc.put("nodes", set.isEmpty() ? Math.max(acc.path("nodes").asInt(), r.path("nodes").asInt()) : set.size());
+            }
+        }
+        ObjectNode summary = MAPPER.createObjectNode();
+        ObjectNode byImpact = summary.putObject("byImpact");
+        for (String i : IMPACTS) {
+            byImpact.put(i, 0);
+        }
+        ArrayNode rules = summary.putArray("rules");
+        byRule.forEach((id, r) -> {
+            ArrayNode t = r.putArray("targets");
+            targetsByRule.getOrDefault(id, Collections.emptySet()).forEach(t::add);
+            rules.add(r);
+            String impact = r.path("impact").asText();
+            byImpact.put(impact, byImpact.path(impact).asInt() + 1);
+        });
+        summary.put("total", byRule.size());
         return summary;
     }
 

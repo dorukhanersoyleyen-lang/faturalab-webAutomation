@@ -9,10 +9,18 @@
 # Koşum (yeni):  mvn test -Dtest=UITestRunner -Denv=dev "-Dcucumber.filter.tags=@parity" -Dfaturalab.open.reports=false
 # Baseline al:   mvn test -Dtest=UITestRunner -Denv=dev "-Dcucumber.filter.tags=@parity-capture" -Dfaturalab.open.reports=false
 #                → target/parity/captured/<ekran>.json gözden geçirilip testdata/parity/<ekran>.json > baseline'a dondurulur.
+# Baseline secimi: -Dparity.baseline=devlegacy|auto|rakbank. VARSAYILAN devlegacy = ayni ortamin (dev) eski tasarimi:
+#   testdata/parity/<ekran>_devlegacy.json (NEW_UI_ENABLED=false iken @parity-capture ile alinir). Karsilastirma: dev eski sayfa <-> dev yeni sayfa.
+#   rakbank (dev.rakbank dondurulmus <ekran>.json) yalniz acikca -Dparity.baseline=rakbank ile.
+# Kayit tam formu (3 adim birlesik): ReproOrtakDasein.feature @parity-kayit-tam (ayni @parity kosumuna girer).
+# Capture kaynagi: -Dparity.capture.source=devlegacy|rakbank (varsayilan devlegacy = dev, NEW_UI_ENABLED=false iken; Dasein gorulurse FAIL).
+#                  Cikti: target/parity/captured/<ekran>_devlegacy.json (rakbank: <ekran>.json).
+# Ortak Dasein e2e (Kayit adim 2-3, Hesap dogrulama, Sifre sifirla, OTP) ekranlari URL ile tek basina acilamaz (token/oturum ister):
+#   ReproOrtakDasein.feature kosumunda parmak izleri target/parity/ortak/<dasein|legacy>/<ekran>.json olarak kaydedilir.
 # Rapor:         target/parity/<ekran>_rapor.md + cucumber raporuna ek.
 # Not: Hiçbir adım form GÖNDERMEZ (kayıt/şifre sıfırlama/giriş yapılmaz) — sadece ekran envanteri ölçülür.
 
-@ui @redesign
+@ui @v2 @v2-ortak @regression @global-ayar @redesign @wp5979 @wp5980 @wp5981 @wp6037
 Feature: Redesign parity — giriş öncesi ekranlar eski tasarımın işlevini korur
 
   @parity
